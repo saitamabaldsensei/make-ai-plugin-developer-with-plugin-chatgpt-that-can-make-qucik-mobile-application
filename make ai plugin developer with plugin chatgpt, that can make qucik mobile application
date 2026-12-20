@@ -1,0 +1,67 @@
+
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract AIMobileAppBuilder {
+
+    address public owner;
+
+    struct App {
+        address developer;
+        string appName;
+        string prompt;
+        string appURI;
+        uint256 createdAt;
+    }
+
+    uint256 public appCount;
+
+    mapping(uint256 => App) public apps;
+
+    event AppCreated(
+        uint256 indexed appId,
+        address indexed developer,
+        string appName
+    );
+
+    constructor() {
+        owner = msg.sender;
+    }
+
+    // Register AI-generated mobile application
+    function createApp(
+        string memory _appName,
+        string memory _prompt,
+        string memory _appURI
+    ) public {
+        appCount++;
+
+        apps[appCount] = App({
+            developer: msg.sender,
+            appName: _appName,
+            prompt: _prompt,
+            appURI: _appURI,
+            createdAt: block.timestamp
+        });
+
+        emit AppCreated(
+            appCount,
+            msg.sender,
+            _appName
+        );
+    }
+
+    // Get application information
+    function getApp(uint256 _id)
+        public view returns (App memory)
+    {
+        return apps[_id];
+    }
+
+    // Total generated applications
+    function totalApps()
+        public view returns (uint256)
+    {
+        return appCount;
+    }
+}
